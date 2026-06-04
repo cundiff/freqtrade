@@ -25,15 +25,28 @@ uv pip install --python .venv/bin/python -e .
 - **Lint**: `ruff check .` / `pre-commit run -a` (after `pre-commit install`).
 - **Tests**: `pytest` from repo root; CI uses `pytest --random-order --durations 20 -n auto`.
 
+### FreqUI (frontend)
+
+FreqUI assets are **not** in git (`freqtrade/rpc/api_server/ui/*` is ignored). Install once per environment (or after VM refresh):
+
+```bash
+freqtrade install-ui
+```
+
+Verify: `curl http://127.0.0.1:8080/ui_version` should return a version (e.g. `3.0.2`), not `not_installed`. Without install-ui, the server serves a placeholder page instead of the Vue app.
+
 ### Running the application
 
 - **Webserver (API + FreqUI)** — use tmux for long-running processes:
 
   ```bash
-  freqtrade webserver -c config_examples/config_full.example.json
+  freqtrade install-ui
+  freqtrade webserver -c config_examples/config_webserver.example.json
   ```
 
-  API at `http://127.0.0.1:8080` (`/api/v1/ping`); example basic auth: `freqtrader` / `SuperSecurePassword`.
+  Open `http://127.0.0.1:8080/` in a browser. Login: `freqtrader` / `SuperSecurePassword` (from the example config). API ping: `/api/v1/ping`.
+
+  Do **not** use `config_full.example.json` for webserver demos: its `api_server.enabled` is `false`. Use `config_webserver.example.json` instead.
 
 - **Backtest without live exchange**:
 
